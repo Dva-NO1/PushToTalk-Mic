@@ -1,0 +1,46 @@
+# .NET / Visual Studio build outputs & caches
+bin/
+obj/
+out/
+build/
+Debug/
+Release/
+*.cache
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+
+# Compiled binaries, debug symbols & release artifacts (distributed via GitHub Releases)
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+*.lnk
+*.tmp
+
+# Runtime local config & logs
+config.json
+*.log
+*.wav
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local workspace metadata & machine-specific verification artifacts
+.clawbridge-project.json
+BRIEF.md
+tests/bin/
+tests/evidence/
+tests/rca/
+tests/AudioVerifyTool.cs
+tests/UiAutomationTool.cs
+tests/RealIntegrationTests.cs
+tests/V101AudioAndChromeTests.cs
+tests/run_live_exe_tests.ps1
