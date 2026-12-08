@@ -59,7 +59,7 @@ flowchart TB
 | `src/UI/TrayIconFactory.cs` | 纯 GDI+ 抗锯齿绘制 32×32 三态托盘图标与应用图标，克隆 `Icon` 后立即调用 `DestroyIcon` 释放原生句柄防泄漏。 |
 | `src/UI/TrayApplicationContext.cs` | 托盘常驻控制器；持有无 Owner 顶层 `BroadcastMessageWindow` 接收单实例唤醒与 `WM_QUERYENDSESSION`/`WM_ENDSESSION`/`WM_CLOSE`；所有跨线程回调统一经隐藏同步控件 `BeginInvoke` 调度。 |
 | `src/UI/SettingsForm.cs` | 卡片式高 DPI WinForms 设置界面；提供一键按键捕获框、作用域/模式/拦截/悬浮窗/自启控制，以及仅在窗口可见时启用的 1.5s 活动录音会话展示定时器。 |
-| `src/UI/StatusOverlayForm.cs` | 无边框置顶圆角悬浮胶囊，采用 `UpdateLayeredWindow` 32bpp 每像素 Alpha 绘制，结合 `WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`、`ShowWithoutActivation=true` 与 `WM_NCHITTEST` / `WM_MOUSEACTIVATE` 实现全鼠标穿透且永不抢焦点。 |
+| `src/UI/StatusOverlayForm.cs` | 无边框置顶圆角悬浮胶囊，采用 `UpdateLayeredWindow` 32bpp 每像素 Alpha 绘制，结合 `WS_EX_TRANSPARENT \| WS_EX_LAYERED \| WS_EX_TOOLWINDOW \| WS_EX_NOACTIVATE`、`ShowWithoutActivation=true` 与 `WM_NCHITTEST` / `WM_MOUSEACTIVATE` 实现全鼠标穿透且永不抢焦点。 |
 
 ---
 
@@ -199,7 +199,7 @@ flowchart TB
   - **根因**：多麦克风环境下，Chrome 依据自身 `media.audio_input.user_preference_ranking` 选中了非系统默认的副麦（如笔记本内置麦克风阵列），而 `v1.0.0` 仅静音单个 `eConsole` 系统默认录音端点，导致走系统默认麦的软件（如微信）有效而 Chrome WebRTC 全程漏音。同时实测证实部分 USB 耳机驱动的音量标量范围极窄（`[-0.176, 0] dB`），拉低音量标量无效且污染增益。
   - **修复**：
     - 默认控制范围升级为 **同步硬静音全部活动录音端点（`AllActiveMicrophones`）**，整批切换延迟 ~1.3 ms，零修改音量标量；同时保留在设置与托盘菜单切回「仅默认麦克风（覆盖 `eConsole / eMultimedia / eCommunications` 三角色）」的能力，旧版 `config.json` 升级自动默认生效全麦模式。
-    - 新增 `IAudioEndpointVolumeCallback` 外部反静音监听与限频自动纠偏（2 秒窗 ≤5 次防震荡，实测纠偏 ~1~2 ms）。
+    - 新增 `IAudioEndpointVolumeCallback` 外部反静音监听与限频自动纠偏（2 秒窗 ≤5 次防震荡，实测纠偏约 1–2 ms）。
     - 新增 `IAudioSessionManager2` 只读监测，设置窗口顶部实时展示当前正在录音的设备与进程（如 `麦克风阵列 (Senary Audio) [chrome]`）。
     - 新增 `src/AssemblyInfo.cs`，将 PE 文件版本与 `app.manifest` 统一递增至 `1.0.1.0`，界面与文档同步更新至 `v1.0.1`。
   - **实测对比**：WASAPI 共享模式（标准与 RAW）及 WinMM 静音态 RMS 均降至 `0.000000`；真实 Chrome WebRTC 复现场景下 `rtcAudioLevel` 由 `0.0105~0.0503` 降至 `0.000000` 并触发 `track.onmute`，按住 Mouse4 即时恢复收音（延迟 ~1.3 ms），正常退出全部 5 麦恢复未静音且音量标量分毫不差。

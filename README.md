@@ -31,7 +31,7 @@
 - **`v1.0.1` 的彻底修法**：
   1. **默认同步硬静音全部活动录音端点（`AllActiveMicrophones`）**：通过 `IMMDeviceEnumerator.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE)` 预缓存本机所有活动麦克风，在按键按放时统一调用 `IAudioEndpointVolume.SetMute` 同步开关（实测 5 个活动端点整批切换均值仅 **~1.3 ms**）。无论 Chrome / Muse / Discord / OBS 选中哪一支麦，均受统一把关；若需要，也可在设置或托盘菜单随时切回「仅控制系统默认麦克风（覆盖 `eConsole / eMultimedia / eCommunications` 三角色）」。
   2. **绝不修改麦克风音量标量**：实测部分 USB 耳机驱动的硬件音量范围极窄（如 `[-0.176, 0] dB`），拉低音量标量既无法真正静音又会破坏用户原始增益设置；本工具全程仅操作纯端点 `SetMute`，不触碰任何端点的音量百分比。
-  3. **外部反静音自动纠偏**：对受控端点注册 `IAudioEndpointVolumeCallback`（带程序专属 `EventContext` 区分自身与外部事件），静音态下若有外部软件尝试强行取消静音，后台线程会在 ~1~2 ms 内自动纠偏回静音（带防震荡限频保护）。
+  3. **外部反静音自动纠偏**：对受控端点注册 `IAudioEndpointVolumeCallback`（带程序专属 `EventContext` 区分自身与外部事件），静音态下若有外部软件尝试强行取消静音，后台线程会在约 1–2 ms 内自动纠偏回静音（带防震荡限频保护）。
   4. **实时录音来源可视化**：设置窗口通过 `IAudioSessionManager2` 只读展示当前正在录音的实际设备与进程名（例如 `当前正在录音：麦克风阵列 (Senary Audio) [chrome]`），一眼看清每个软件究竟占用了哪支麦。
 
 ```mermaid
@@ -49,7 +49,7 @@ flowchart LR
 
 ## 功能清单
 
-- **系统级硬静音控制**：直调 Windows Core Audio `IAudioEndpointVolume.SetMute`，切换延迟 ~1~2 ms（远低于 50 ms 目标），零音量污染。
+- **系统级硬静音控制**：直调 Windows Core Audio `IAudioEndpointVolume.SetMute`，切换延迟约 1–2 ms（远低于 50 ms 目标），零音量污染。
 - **全活动麦克风同步控制（默认）**：一键防住浏览器/语音软件自选非默认副麦造成的漏音；支持随时切回「仅默认麦克风」，切回或退出时自动恢复副麦未静音。
 - **自定义按键捕获**：支持鼠标侧键 1（Mouse4，默认）、鼠标侧键 2（Mouse5）、鼠标中键及任意键盘按键（区分左/右 Ctrl、Shift、Alt 与 F1~F24，自动屏蔽左/右键防误锁）；点击捕获框直接按键绑定，无需手填键码。
 - **双工作模式**：
